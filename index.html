@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SN Group Foundation - Expense Management Module</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">SN</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">SN Group Foundation</h1>
+                        <p class="text-sm text-indigo-600 font-medium">Expense Management Module</p>
+                    </div>
+                </div>
+                <button id="addExpenseBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 shadow-md">
+                    + Add Expense
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Expenses (Month)</p>
+                        <p class="text-2xl font-bold text-gray-900">₹1,18,100</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <span class="text-green-600 text-xl">💰</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Expenses (Year)</p>
+                        <p class="text-2xl font-bold text-gray-900">₹14,17,200</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <span class="text-blue-600 text-xl">📊</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Pending Approvals</p>
+                        <p class="text-2xl font-bold text-gray-900">12</p>
+                    </div>
+                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <span class="text-orange-600 text-xl">⏳</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Budget Utilization</p>
+                        <p class="text-2xl font-bold text-gray-900">78%</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <span class="text-purple-600 text-xl">📈</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget vs Actual Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold text-gray-900">Budget vs Actual Comparison</h3>
+                <button id="manageBudgetBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    Manage Budgets
+                </button>
+            </div>
+            
+            <div class="space-y-4" id="budgetComparison">
+                <!-- Budget bars will be populated here -->
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6">📊 Expense Reports</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button class="report-btn bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-4 rounded-lg text-left transition-all duration-200 transform hover:scale-105">
+                    <div class="text-lg font-medium">📅 Date-wise Register</div>
+                    <div class="text-sm opacity-90 mt-1">Chronological expense listing</div>
+                </button>
+                
+                <button class="report-btn bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-4 rounded-lg text-left transition-all duration-200 transform hover:scale-105">
+                    <div class="text-lg font-medium">🏷️ Category Summary</div>
+                    <div class="text-sm opacity-90 mt-1">Expenses by category</div>
+                </button>
+                
+                <button class="report-btn bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white p-4 rounded-lg text-left transition-all duration-200 transform hover:scale-105">
+                    <div class="text-lg font-medium">🎯 Project/Event Report</div>
+                    <div class="text-sm opacity-90 mt-1">Project-wise breakdown</div>
+                </button>
+                
+                <button class="report-btn bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white p-4 rounded-lg text-left transition-all duration-200 transform hover:scale-105">
+                    <div class="text-lg font-medium">💳 Payment Mode Summary</div>
+                    <div class="text-sm opacity-90 mt-1">Payment method analysis</div>
+                </button>
+                
+                <button class="report-btn bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white p-4 rounded-lg text-left transition-all duration-200 transform hover:scale-105">
+                    <div class="text-lg font-medium">👤 User-wise Expenditure</div>
+                    <div class="text-sm opacity-90 mt-1">Individual spending report</div>
+                </button>
+                
+                <button class="report-btn bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white p-4 rounded-lg text-left transition-all duration-200 transform hover:scale-105">
+                    <div class="text-lg font-medium">📈 Budget Utilization</div>
+                    <div class="text-sm opacity-90 mt-1">Budget vs actual analysis</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Filter & Search Expenses</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                <select id="categoryFilter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All Categories</option>
+                    <option value="venue">Venue</option>
+                    <option value="catering">Catering/Food</option>
+                    <option value="printing">Printing</option>
+                    <option value="transport">Transport</option>
+                    <option value="stationery">Stationery</option>
+                    <option value="labour">Labour/Vendor Payment</option>
+                    <option value="equipment">Equipment/Rental</option>
+                    <option value="marketing">Marketing/Promotion</option>
+                    <option value="utilities">Utilities</option>
+                    <option value="maintenance">Maintenance</option>
+                    <option value="insurance">Insurance</option>
+                    <option value="legal">Legal/Professional</option>
+                    <option value="training">Training/Development</option>
+                    <option value="travel">Travel/Accommodation</option>
+                    <option value="communication">Communication</option>
+                    <option value="miscellaneous">Miscellaneous</option>
+                </select>
+                
+                <select id="statusFilter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                
+                <input type="date" id="dateFilter" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                
+                <input type="text" id="searchInput" placeholder="Search by voucher or description..." class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            
+            <div class="flex space-x-3">
+                <button id="applyFilters" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    Apply Filters
+                </button>
+                <button id="clearFilters" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    Clear
+                </button>
+                <button id="exportBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    📊 Export to Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Expense List -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Expenses</h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Voucher No.</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Expense rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Expense Modal -->
+    <div id="expenseModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-gray-900">Add New Expense</h2>
+                    <button id="closeModal" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                
+                <form id="expenseForm" class="p-6 space-y-6">
+                    <!-- Basic Details -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">🔹 Basic Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Expense Title *</label>
+                                <input type="text" id="expenseTitle" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category *</label>
+                                <select id="expenseCategory" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select Category</option>
+                                    <option value="venue">Venue</option>
+                                    <option value="catering">Catering/Food</option>
+                                    <option value="printing">Printing</option>
+                                    <option value="transport">Transport</option>
+                                    <option value="stationery">Stationery</option>
+                                    <option value="labour">Labour/Vendor Payment</option>
+                                    <option value="equipment">Equipment/Rental</option>
+                                    <option value="marketing">Marketing/Promotion</option>
+                                    <option value="utilities">Utilities</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="insurance">Insurance</option>
+                                    <option value="legal">Legal/Professional</option>
+                                    <option value="training">Training/Development</option>
+                                    <option value="travel">Travel/Accommodation</option>
+                                    <option value="communication">Communication</option>
+                                    <option value="miscellaneous">Miscellaneous</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea id="expenseDescription" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Accounting Details -->
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">🔹 Accounting Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₹) *</label>
+                                <input type="number" id="expenseAmount" required step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                                <input type="date" id="expenseDate" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Payment Mode *</label>
+                                <select id="paymentMode" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select Mode</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="bank">Bank Transfer</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="cheque">Cheque</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paid From Account</label>
+                                <select id="paidFromAccount" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select Account</option>
+                                    <option value="sbi-main">SBI Main Account</option>
+                                    <option value="hdfc-savings">HDFC Savings</option>
+                                    <option value="cash-account">Cash Account</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Reference No.</label>
+                                <input type="text" id="referenceNo" placeholder="Cheque No, UTR, UPI Ref" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Management Details -->
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">🔹 Management Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Expense Type</label>
+                                <select id="expenseType" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="general">General</option>
+                                    <option value="event">Event</option>
+                                    <option value="project">Project</option>
+                                    <option value="program">Program</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Linked To</label>
+                                <select id="linkedTo" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select Event/Project</option>
+                                    <option value="annual-meet-2025">Annual Meet 2025</option>
+                                    <option value="education-drive">Education Drive</option>
+                                    <option value="health-camp">Health Camp</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Paid By</label>
+                                <input type="text" id="paidBy" placeholder="Name of person who executed payment" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Approved By</label>
+                                <select id="approvedBy" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select Approver</option>
+                                    <option value="ceo">CEO</option>
+                                    <option value="finance-manager">Finance Manager</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attachments -->
+                    <div class="bg-yellow-50 rounded-lg p-4">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">📎 Attachments</h3>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <input type="file" id="attachments" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="hidden">
+                            <label for="attachments" class="cursor-pointer">
+                                <div class="text-gray-400 text-4xl mb-2">📄</div>
+                                <p class="text-sm text-gray-600">Click to upload invoice, bill, receipt, or voucher proof</p>
+                                <p class="text-xs text-gray-500 mt-1">PDF, JPG, PNG, DOC files accepted</p>
+                            </label>
+                        </div>
+                        <div id="attachmentList" class="mt-4 space-y-2"></div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                        <button type="button" id="cancelBtn" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors">
+                            Save Expense
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Management Modal -->
+    <div id="budgetModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-gray-900">Manage Category Budgets</h2>
+                    <button id="closeBudgetModal" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                
+                <div class="p-6 space-y-4" id="budgetForm">
+                    <!-- Budget items will be populated here -->
+                </div>
+                
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                    <button id="saveBudgets" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        Save Budgets
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense Detail Modal -->
+    <div id="expenseDetailModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-gray-900">Expense Details</h2>
+                    <button id="closeDetailModal" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+                </div>
+                
+                <div class="p-6" id="expenseDetailContent">
+                    <!-- Expense details will be populated here -->
+                </div>
+                
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
+                    <div class="space-x-3">
+                        <button onclick="downloadExpensePDF(currentExpenseId)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            📄 Download PDF
+                        </button>
+                        <button onclick="downloadExpenseExcel(currentExpenseId)" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            📊 Download Excel
+                        </button>
+                        <button onclick="printExpenseReceipt(currentExpenseId)" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            🖨️ Print Receipt
+                        </button>
+                        <button onclick="emailExpense(currentExpenseId)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            📧 Send Email
+                        </button>
+                    </div>
+                    <div class="space-x-3">
+                        <button onclick="editExpenseFromDetail(currentExpenseId)" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            ✏️ Edit
+                        </button>
+                        <button onclick="deleteExpense(currentExpenseId)" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50">
+        <div class="flex items-center space-x-2">
+            <span>✅</span>
+            <span>Expense added successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Sample expense data
+        let expenses = [
+            {
+                id: 1,
+                voucherNo: 'EXP-2025-0001',
+                title: 'Venue Booking for Annual Meet',
+                category: 'venue',
+                amount: 25000,
+                date: '2025-01-15',
+                status: 'approved',
+                paidBy: 'Finance Manager',
+                approvedBy: 'CEO'
+            },
+            {
+                id: 2,
+                voucherNo: 'EXP-2025-0002',
+                title: 'Catering Services',
+                category: 'catering',
+                amount: 18500,
+                date: '2025-01-14',
+                status: 'pending',
+                paidBy: 'Event Coordinator',
+                approvedBy: ''
+            },
+            {
+                id: 3,
+                voucherNo: 'EXP-2025-0003',
+                title: 'Printing Materials',
+                category: 'printing',
+                amount: 3200,
+                date: '2025-01-13',
+                status: 'approved',
+                paidBy: 'Admin Assistant',
+                approvedBy: 'Finance Manager'
+            },
+            {
+                id: 4,
+                voucherNo: 'EXP-2025-0004',
+                title: 'Transport for Event Team',
+                category: 'transport',
+                amount: 4500,
+                date: '2025-01-12',
+                status: 'approved',
+                paidBy: 'Event Manager',
+                approvedBy: 'CEO'
+            },
+            {
+                id: 5,
+                voucherNo: 'EXP-2025-0005',
+                title: 'Sound System Rental',
+                category: 'equipment',
+                amount: 8500,
+                date: '2025-01-11',
+                status: 'approved',
+                paidBy: 'Technical Team',
+                approvedBy: 'CEO'
+            },
+            {
+                id: 6,
+                voucherNo: 'EXP-2025-0006',
+                title: 'Social Media Marketing',
+                category: 'marketing',
+                amount: 6200,
+                date: '2025-01-10',
+                status: 'pending',
+                paidBy: 'Marketing Team',
+                approvedBy: ''
+            },
+            {
+                id: 7,
+                voucherNo: 'EXP-2025-0007',
+                title: 'Electricity Bill',
+                category: 'utilities',
+                amount: 4800,
+                date: '2025-01-09',
+                status: 'approved',
+                paidBy: 'Admin',
+                approvedBy: 'Finance Manager'
+            },
+            {
+                id: 8,
+                voucherNo: 'EXP-2025-0008',
+                title: 'Office Maintenance',
+                category: 'maintenance',
+                amount: 2300,
+                date: '2025-01-08',
+                status: 'approved',
+                paidBy: 'Facility Manager',
+                approvedBy: 'Admin'
+            },
+            {
+                id: 9,
+                voucherNo: 'EXP-2025-0009',
+                title: 'Insurance Premium',
+                category: 'insurance',
+                amount: 12000,
+                date: '2025-01-07',
+                status: 'approved',
+                paidBy: 'Finance Manager',
+                approvedBy: 'CEO'
+            },
+            {
+                id: 10,
+                voucherNo: 'EXP-2025-0010',
+                title: 'Legal Consultation',
+                category: 'legal',
+                amount: 5500,
+                date: '2025-01-06',
+                status: 'pending',
+                paidBy: 'Admin',
+                approvedBy: ''
+            },
+            {
+                id: 11,
+                voucherNo: 'EXP-2025-0011',
+                title: 'Staff Training Program',
+                category: 'training',
+                amount: 3200,
+                date: '2025-01-05',
+                status: 'approved',
+                paidBy: 'HR Manager',
+                approvedBy: 'CEO'
+            },
+            {
+                id: 12,
+                voucherNo: 'EXP-2025-0012',
+                title: 'Business Travel',
+                category: 'travel',
+                amount: 18900,
+                date: '2025-01-04',
+                status: 'approved',
+                paidBy: 'Executive',
+                approvedBy: 'CEO'
+            },
+            {
+                id: 13,
+                voucherNo: 'EXP-2025-0013',
+                title: 'Internet & Phone Bills',
+                category: 'communication',
+                amount: 2400,
+                date: '2025-01-03',
+                status: 'approved',
+                paidBy: 'Admin',
+                approvedBy: 'Finance Manager'
+            },
+            {
+                id: 14,
+                voucherNo: 'EXP-2025-0014',
+                title: 'Office Supplies',
+                category: 'stationery',
+                amount: 2100,
+                date: '2025-01-02',
+                status: 'approved',
+                paidBy: 'Office Assistant',
+                approvedBy: 'Admin'
+            }
+        ];
+
+        let filteredExpenses = [...expenses];
+        let currentExpenseId = null;
+
+        // DOM Elements
+        const expenseModal = document.getElementById('expenseModal');
+        const addExpenseBtn = document.getElementById('addExpenseBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const expenseForm = document.getElementById('expenseForm');
+        const successMessage = document.getElementById('successMessage');
+        const expenseTableBody = document.getElementById('expenseTableBody');
+
+        // Budget data
+        let budgets = {
+            venue: { budget: 50000, spent: 25000 },
+            catering: { budget: 30000, spent: 18500 },
+            printing: { budget: 10000, spent: 3200 },
+            transport: { budget: 20000, spent: 4500 },
+            stationery: { budget: 5000, spent: 2100 },
+            labour: { budget: 40000, spent: 15000 },
+            equipment: { budget: 25000, spent: 8500 },
+            marketing: { budget: 15000, spent: 6200 },
+            utilities: { budget: 12000, spent: 4800 },
+            maintenance: { budget: 8000, spent: 2300 },
+            insurance: { budget: 18000, spent: 12000 },
+            legal: { budget: 20000, spent: 5500 },
+            training: { budget: 10000, spent: 3200 },
+            travel: { budget: 35000, spent: 18900 },
+            communication: { budget: 6000, spent: 2400 },
+            miscellaneous: { budget: 15000, spent: 4200 }
+        };
+
+        // Render budget comparison
+        function renderBudgetComparison() {
+            const budgetComparison = document.getElementById('budgetComparison');
+            budgetComparison.innerHTML = '';
+
+            Object.entries(budgets).forEach(([category, data]) => {
+                const percentage = (data.spent / data.budget) * 100;
+                let statusColor = 'bg-green-500';
+                let statusIcon = '🟢';
+                let statusText = 'Within Budget';
+
+                if (percentage >= 100) {
+                    statusColor = 'bg-red-500';
+                    statusIcon = '🔴';
+                    statusText = 'Exceeded';
+                } else if (percentage >= 80) {
+                    statusColor = 'bg-yellow-500';
+                    statusIcon = '🟡';
+                    statusText = 'Near Limit';
+                }
+
+                const budgetItem = document.createElement('div');
+                budgetItem.className = 'bg-gray-50 rounded-lg p-4';
+                budgetItem.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-lg capitalize font-medium">${category.replace(/([A-Z])/g, ' $1')}</span>
+                            <span>${statusIcon}</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-600">${statusText}</div>
+                            <div class="text-lg font-semibold">₹${data.spent.toLocaleString()} / ₹${data.budget.toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="${statusColor} h-3 rounded-full transition-all duration-300" style="width: ${Math.min(percentage, 100)}%"></div>
+                    </div>
+                    <div class="text-right text-sm text-gray-600 mt-1">${percentage.toFixed(1)}% utilized</div>
+                `;
+                budgetComparison.appendChild(budgetItem);
+            });
+        }
+
+        // Render expense table
+        function renderExpenseTable() {
+            expenseTableBody.innerHTML = '';
+            
+            filteredExpenses.forEach(expense => {
+                const statusClass = expense.status === 'approved' ? 'bg-green-100 text-green-800' : 
+                                  expense.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                                  'bg-red-100 text-red-800';
+                
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${expense.voucherNo}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${expense.title}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${expense.category}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">₹${expense.amount.toLocaleString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(expense.date).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full ${statusClass} capitalize">${expense.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <button onclick="viewExpenseDetail(${expense.id})" class="text-indigo-600 hover:text-indigo-900 text-xs bg-indigo-50 px-2 py-1 rounded">View</button>
+                            <button onclick="editExpense(${expense.id})" class="text-green-600 hover:text-green-900 text-xs bg-green-50 px-2 py-1 rounded">Edit</button>
+                            <button onclick="downloadExpense(${expense.id})" class="text-blue-600 hover:text-blue-900 text-xs bg-blue-50 px-2 py-1 rounded">📥</button>
+                            <button onclick="printReceipt(${expense.id})" class="text-purple-600 hover:text-purple-900 text-xs bg-purple-50 px-2 py-1 rounded">🖨️</button>
+                            ${expense.status === 'pending' ? '<button onclick="approveExpense(' + expense.id + ')" class="text-orange-600 hover:text-orange-900 text-xs bg-orange-50 px-2 py-1 rounded">✓</button>' : ''}
+                        </div>
+                    </td>
+                `;
+                expenseTableBody.appendChild(row);
+            });
+        }
+
+        // Generate voucher number
+        function generateVoucherNumber() {
+            const year = new Date().getFullYear();
+            const nextId = expenses.length + 1;
+            return `EXP-${year}-${nextId.toString().padStart(4, '0')}`;
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            successMessage.querySelector('span:last-child').textContent = message;
+            successMessage.classList.remove('hidden');
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Modal controls
+        addExpenseBtn.addEventListener('click', () => {
+            expenseModal.classList.remove('hidden');
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+        });
+
+        closeModal.addEventListener('click', () => {
+            expenseModal.classList.add('hidden');
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            expenseModal.classList.add('hidden');
+        });
+
+        // Form submission
+        expenseForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const submitBtn = expenseForm.querySelector('button[type="submit"]');
+            const editId = submitBtn.getAttribute('data-edit-id');
+            
+            if (editId) {
+                // Edit mode
+                const expense = expenses.find(e => e.id === parseInt(editId));
+                if (expense) {
+                    expense.title = document.getElementById('expenseTitle').value;
+                    expense.category = document.getElementById('expenseCategory').value;
+                    expense.amount = parseFloat(document.getElementById('expenseAmount').value);
+                    expense.date = document.getElementById('expenseDate').value;
+                    expense.paidBy = document.getElementById('paidBy').value || expense.paidBy;
+                    
+                    // Update budget if category changed
+                    if (budgets[expense.category]) {
+                        renderBudgetComparison();
+                    }
+                    
+                    filteredExpenses = [...expenses];
+                    renderExpenseTable();
+                    
+                    expenseModal.classList.add('hidden');
+                    expenseForm.reset();
+                    submitBtn.textContent = 'Save Expense';
+                    submitBtn.removeAttribute('data-edit-id');
+                    showSuccessMessage('Expense updated successfully!');
+                }
+            } else {
+                // Add mode
+                const newExpense = {
+                    id: expenses.length + 1,
+                    voucherNo: generateVoucherNumber(),
+                    title: document.getElementById('expenseTitle').value,
+                    category: document.getElementById('expenseCategory').value,
+                    amount: parseFloat(document.getElementById('expenseAmount').value),
+                    date: document.getElementById('expenseDate').value,
+                    status: 'pending',
+                    paidBy: document.getElementById('paidBy').value || 'Finance Officer',
+                    approvedBy: document.getElementById('approvedBy').value
+                };
+
+                expenses.unshift(newExpense);
+                
+                // Update budget spent amount
+                if (budgets[newExpense.category]) {
+                    budgets[newExpense.category].spent += newExpense.amount;
+                    renderBudgetComparison();
+                }
+                
+                filteredExpenses = [...expenses];
+                renderExpenseTable();
+                
+                expenseModal.classList.add('hidden');
+                expenseForm.reset();
+                showSuccessMessage('Expense added successfully! Voucher No: ' + newExpense.voucherNo);
+            }
+        });
+
+        // File upload handling
+        document.getElementById('attachments').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            const attachmentList = document.getElementById('attachmentList');
+            
+            attachmentList.innerHTML = '';
+            files.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'flex items-center justify-between bg-white p-2 rounded border';
+                fileItem.innerHTML = `
+                    <span class="text-sm text-gray-700">${file.name}</span>
+                    <span class="text-xs text-gray-500">${(file.size / 1024).toFixed(1)} KB</span>
+                `;
+                attachmentList.appendChild(fileItem);
+            });
+        });
+
+        // Filter functionality
+        document.getElementById('applyFilters').addEventListener('click', () => {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredExpenses = expenses.filter(expense => {
+                const matchesCategory = !categoryFilter || expense.category === categoryFilter;
+                const matchesStatus = !statusFilter || expense.status === statusFilter;
+                const matchesDate = !dateFilter || expense.date === dateFilter;
+                const matchesSearch = !searchInput || 
+                    expense.voucherNo.toLowerCase().includes(searchInput) ||
+                    expense.title.toLowerCase().includes(searchInput);
+
+                return matchesCategory && matchesStatus && matchesDate && matchesSearch;
+            });
+
+            renderExpenseTable();
+        });
+
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            filteredExpenses = [...expenses];
+            renderExpenseTable();
+        });
+
+        // Export functionality
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                "Voucher No,Title,Category,Amount,Date,Status,Paid By\n" +
+                filteredExpenses.map(expense => 
+                    `${expense.voucherNo},"${expense.title}",${expense.category},${expense.amount},${expense.date},${expense.status},"${expense.paidBy}"`
+                ).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "expenses_export.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showSuccessMessage('Expense data exported successfully!');
+        });
+
+        // View expense detail
+        function viewExpenseDetail(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+
+            currentExpenseId = expenseId;
+            const detailContent = document.getElementById('expenseDetailContent');
+            detailContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Basic Information</h4>
+                            <div class="space-y-2 text-sm">
+                                <div><span class="font-medium">Voucher No:</span> ${expense.voucherNo}</div>
+                                <div><span class="font-medium">Title:</span> ${expense.title}</div>
+                                <div><span class="font-medium">Category:</span> <span class="capitalize">${expense.category}</span></div>
+                                <div><span class="font-medium">Amount:</span> ₹${expense.amount.toLocaleString()}</div>
+                                <div><span class="font-medium">Date:</span> ${new Date(expense.date).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Payment Details</h4>
+                            <div class="space-y-2 text-sm">
+                                <div><span class="font-medium">Payment Mode:</span> Bank Transfer</div>
+                                <div><span class="font-medium">Paid From:</span> SBI Main Account</div>
+                                <div><span class="font-medium">Reference No:</span> UTR123456789</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-yellow-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Management</h4>
+                            <div class="space-y-2 text-sm">
+                                <div><span class="font-medium">Paid By:</span> ${expense.paidBy}</div>
+                                <div><span class="font-medium">Approved By:</span> ${expense.approvedBy || 'Pending'}</div>
+                                <div><span class="font-medium">Status:</span> 
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full ${expense.status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} capitalize">
+                                        ${expense.status}
+                                    </span>
+                                </div>
+                                <div><span class="font-medium">Linked To:</span> Annual Meet 2025</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-purple-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Audit Trail</h4>
+                            <div class="space-y-2 text-sm">
+                                <div><span class="font-medium">Created By:</span> Finance Officer</div>
+                                <div><span class="font-medium">Created On:</span> ${new Date(expense.date).toLocaleDateString()}</div>
+                                <div><span class="font-medium">Last Modified:</span> ${new Date(expense.date).toLocaleDateString()}</div>
+                                <div><span class="font-medium">IP Address:</span> 192.168.1.100</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Attachments</h4>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between bg-white p-2 rounded border">
+                                    <span class="text-sm">invoice_${expense.voucherNo}.pdf</span>
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">Download</button>
+                                </div>
+                                <div class="flex items-center justify-between bg-white p-2 rounded border">
+                                    <span class="text-sm">receipt_${expense.voucherNo}.jpg</span>
+                                    <button class="text-blue-600 hover:text-blue-800 text-sm">Download</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('expenseDetailModal').classList.remove('hidden');
+        }
+
+        // Approve expense
+        function approveExpense(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (expense) {
+                expense.status = 'approved';
+                expense.approvedBy = 'CEO';
+                renderExpenseTable();
+                showSuccessMessage('Expense approved successfully!');
+            }
+        }
+
+        // Render budget form
+        function renderBudgetForm() {
+            const budgetForm = document.getElementById('budgetForm');
+            budgetForm.innerHTML = '';
+
+            Object.entries(budgets).forEach(([category, data]) => {
+                const budgetItem = document.createElement('div');
+                budgetItem.className = 'flex items-center justify-between bg-gray-50 rounded-lg p-4';
+                budgetItem.innerHTML = `
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 capitalize">${category.replace(/([A-Z])/g, ' $1')}</label>
+                        <div class="text-xs text-gray-500">Current spent: ₹${data.spent.toLocaleString()}</div>
+                    </div>
+                    <div class="flex-1 max-w-xs">
+                        <input type="number" value="${data.budget}" 
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               data-category="${category}">
+                    </div>
+                `;
+                budgetForm.appendChild(budgetItem);
+            });
+        }
+
+        // Generate report
+        function generateReport(reportType) {
+            let reportData = [];
+            let filename = '';
+
+            switch(reportType) {
+                case 'date-wise':
+                    reportData = expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    filename = 'date_wise_expense_register.csv';
+                    break;
+                case 'category':
+                    const categoryTotals = {};
+                    expenses.forEach(expense => {
+                        categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+                    });
+                    reportData = Object.entries(categoryTotals).map(([category, total]) => ({
+                        category: category,
+                        total: total,
+                        count: expenses.filter(e => e.category === category).length
+                    }));
+                    filename = 'category_wise_summary.csv';
+                    break;
+                case 'payment-mode':
+                    const paymentTotals = {
+                        'Cash': 15000,
+                        'Bank Transfer': 35000,
+                        'UPI': 8500,
+                        'Cheque': 12000
+                    };
+                    reportData = Object.entries(paymentTotals).map(([mode, total]) => ({
+                        paymentMode: mode,
+                        total: total
+                    }));
+                    filename = 'payment_mode_summary.csv';
+                    break;
+                default:
+                    reportData = expenses;
+                    filename = 'expense_report.csv';
+            }
+
+            // Generate CSV
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                Object.keys(reportData[0] || {}).join(',') + '\n' +
+                reportData.map(row => Object.values(row).join(',')).join('\n');
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showSuccessMessage(`${reportType.replace('-', ' ')} report generated successfully!`);
+        }
+
+        // Event Listeners
+        document.getElementById('manageBudgetBtn').addEventListener('click', () => {
+            renderBudgetForm();
+            document.getElementById('budgetModal').classList.remove('hidden');
+        });
+
+        document.getElementById('closeBudgetModal').addEventListener('click', () => {
+            document.getElementById('budgetModal').classList.add('hidden');
+        });
+
+        document.getElementById('closeDetailModal').addEventListener('click', () => {
+            document.getElementById('expenseDetailModal').classList.add('hidden');
+        });
+
+        document.getElementById('saveBudgets').addEventListener('click', () => {
+            const inputs = document.querySelectorAll('#budgetForm input[data-category]');
+            inputs.forEach(input => {
+                const category = input.dataset.category;
+                const newBudget = parseFloat(input.value);
+                if (budgets[category]) {
+                    budgets[category].budget = newBudget;
+                }
+            });
+            renderBudgetComparison();
+            document.getElementById('budgetModal').classList.add('hidden');
+            showSuccessMessage('Budgets updated successfully!');
+        });
+
+        // Report button event listeners
+        document.querySelectorAll('.report-btn').forEach((btn, index) => {
+            const reportTypes = ['date-wise', 'category', 'project', 'payment-mode', 'user-wise', 'budget'];
+            btn.addEventListener('click', () => {
+                generateReport(reportTypes[index]);
+            });
+        });
+
+        // Edit expense function
+        function editExpense(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+
+            // Populate form with existing data
+            document.getElementById('expenseTitle').value = expense.title;
+            document.getElementById('expenseCategory').value = expense.category;
+            document.getElementById('expenseAmount').value = expense.amount;
+            document.getElementById('expenseDate').value = expense.date;
+            document.getElementById('paidBy').value = expense.paidBy;
+            
+            // Show modal
+            expenseModal.classList.remove('hidden');
+            
+            // Update form to edit mode
+            const submitBtn = expenseForm.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Update Expense';
+            submitBtn.setAttribute('data-edit-id', expenseId);
+        }
+
+        // Edit from detail view
+        function editExpenseFromDetail(expenseId) {
+            document.getElementById('expenseDetailModal').classList.add('hidden');
+            editExpense(expenseId);
+        }
+
+        // Download expense as PDF
+        function downloadExpensePDF(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+
+            // Create PDF content
+            const pdfContent = `
+                SN Group Foundation - Expense Voucher
+                
+                Voucher No: ${expense.voucherNo}
+                Title: ${expense.title}
+                Category: ${expense.category}
+                Amount: ₹${expense.amount.toLocaleString()}
+                Date: ${new Date(expense.date).toLocaleDateString()}
+                Status: ${expense.status}
+                Paid By: ${expense.paidBy}
+                Approved By: ${expense.approvedBy || 'Pending'}
+                
+                Generated on: ${new Date().toLocaleDateString()}
+            `;
+
+            // Create and download
+            const blob = new Blob([pdfContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `expense_${expense.voucherNo}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showSuccessMessage('Expense PDF downloaded successfully!');
+        }
+
+        // Download expense as Excel
+        function downloadExpenseExcel(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                "Field,Value\n" +
+                `Voucher No,${expense.voucherNo}\n` +
+                `Title,"${expense.title}"\n` +
+                `Category,${expense.category}\n` +
+                `Amount,${expense.amount}\n` +
+                `Date,${expense.date}\n` +
+                `Status,${expense.status}\n` +
+                `Paid By,"${expense.paidBy}"\n` +
+                `Approved By,"${expense.approvedBy || 'Pending'}"`;
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `expense_${expense.voucherNo}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showSuccessMessage('Expense Excel file downloaded successfully!');
+        }
+
+        // Print receipt
+        function printExpenseReceipt(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Expense Receipt - ${expense.voucherNo}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; }
+                        .content { margin: 20px 0; }
+                        .row { margin: 10px 0; }
+                        .label { font-weight: bold; display: inline-block; width: 150px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h2>SN Group Foundation</h2>
+                        <h3>Expense Receipt</h3>
+                    </div>
+                    <div class="content">
+                        <div class="row"><span class="label">Voucher No:</span> ${expense.voucherNo}</div>
+                        <div class="row"><span class="label">Title:</span> ${expense.title}</div>
+                        <div class="row"><span class="label">Category:</span> ${expense.category}</div>
+                        <div class="row"><span class="label">Amount:</span> ₹${expense.amount.toLocaleString()}</div>
+                        <div class="row"><span class="label">Date:</span> ${new Date(expense.date).toLocaleDateString()}</div>
+                        <div class="row"><span class="label">Status:</span> ${expense.status}</div>
+                        <div class="row"><span class="label">Paid By:</span> ${expense.paidBy}</div>
+                        <div class="row"><span class="label">Approved By:</span> ${expense.approvedBy || 'Pending'}</div>
+                    </div>
+                    <div style="margin-top: 50px; text-align: center; font-size: 12px;">
+                        Generated on: ${new Date().toLocaleDateString()}
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+            
+            showSuccessMessage('Receipt sent to printer!');
+        }
+
+        // Quick download from table
+        function downloadExpense(expenseId) {
+            downloadExpensePDF(expenseId);
+        }
+
+        // Quick print from table
+        function printReceipt(expenseId) {
+            printExpenseReceipt(expenseId);
+        }
+
+        // Email expense
+        function emailExpense(expenseId) {
+            const expense = expenses.find(e => e.id === expenseId);
+            if (!expense) return;
+
+            const subject = `Expense Voucher - ${expense.voucherNo}`;
+            const body = `Dear Team,
+
+Please find the expense details below:
+
+Voucher No: ${expense.voucherNo}
+Title: ${expense.title}
+Category: ${expense.category}
+Amount: ₹${expense.amount.toLocaleString()}
+Date: ${new Date(expense.date).toLocaleDateString()}
+Status: ${expense.status}
+Paid By: ${expense.paidBy}
+Approved By: ${expense.approvedBy || 'Pending'}
+
+Best regards,
+SN Group Foundation`;
+
+            const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.open(mailtoLink, '_blank');
+            
+            showSuccessMessage('Email client opened with expense details!');
+        }
+
+        // Delete expense
+        function deleteExpense(expenseId) {
+            if (confirm('Are you sure you want to delete this expense? This action cannot be undone.')) {
+                const index = expenses.findIndex(e => e.id === expenseId);
+                if (index > -1) {
+                    expenses.splice(index, 1);
+                    filteredExpenses = [...expenses];
+                    renderExpenseTable();
+                    document.getElementById('expenseDetailModal').classList.add('hidden');
+                    showSuccessMessage('Expense deleted successfully!');
+                }
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBudgetComparison();
+            renderExpenseTable();
+        });
+
+        // Close modal when clicking outside
+        expenseModal.addEventListener('click', (e) => {
+            if (e.target === expenseModal) {
+                expenseModal.classList.add('hidden');
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'988ee7fc278ba46b',t:'MTc1OTUyMDM3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
